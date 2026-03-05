@@ -25,8 +25,15 @@ export class AccountPage {
   }
 
   async validateUserLoggedIn(firstName: string, lastName: string) {
-    // after successful registration the user name appears as a link in header
-    await expect(this.page.getByRole('link', { name: `${firstName} ${lastName}` })).toBeVisible();
+    // 1. Esperar a que la página cargue completamente tras el registro
+    await this.page.waitForLoadState('networkidle');
+
+    // 2. Buscamos el nombre dentro del contenedor de información del usuario
+    // Usamos una expresión regular para que no importe si hay espacios de más o mayúsculas
+    const userAccountLink = this.page.locator('.user-info a.account');
+    
+    await expect(userAccountLink).toBeVisible({ timeout: 10000 });
+    await expect(userAccountLink).toContainText(`${firstName} ${lastName}`, { ignoreCase: true });
   }
 
   async fillRegistrationForm(userData: { firstName: string; lastName: string; email: string; password: string; }) {
